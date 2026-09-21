@@ -22,8 +22,27 @@ def show_iss_infos():
     else:
         print("Error: Unable to retrieve the ISS position")
 
+def get_iss_occupants():
+
+    astro_url = "http://api.open-notify.org/astros.json"
+
+    astro_response = requests.get(astro_url)
+
+    if astro_response.status_code == 200:
+        astro_data = astro_response.json()
+
+        iss_astronauts = [person["name"] for person in astro_data["people"] if person["craft"] == "ISS"]
+
+        print(f"There are currently {len(iss_astronauts)} occupants aboard the ISS:")
+        for name in iss_astronauts:
+            print(f" - {name}")
+    else:
+        print("Error: Unable to retrieve the astronaut list")
+
+
 def main():
     show_iss_infos()
+    get_iss_occupants()
 
 if __name__ == '__main__':
     main()
