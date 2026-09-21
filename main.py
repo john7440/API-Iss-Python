@@ -1,32 +1,25 @@
 import requests
-from datetime import datetime
 
-def show_iss_infos():
-
+def show_iss_infos()-> dict | None:
+    """Fetches the current geographical coordinates and timestamp of the ISS"""
     url_position = "http://api.open-notify.org/iss-now.json"
 
-    print("------ International Space Station (ISS) Infos ------")
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+        data = response.json()
 
-    position_response = requests.get(url_position)
-
-    if position_response.status_code == 200:
-        pos_data = position_response.json()
-
-        latitude = pos_data["iss_position"]["latitude"]
-        longitude = pos_data["iss_position"]["longitude"]
-        timestamp = pos_data["timestamp"]
-
-        date_time = datetime.fromtimestamp(timestamp).strftime('%Y-%m-%d at %H:%M:%S')
-
-        print(f"ISS Position on {date_time}:")
-        print(f" - Latitude  : {latitude}")
-        print(f" - Longitude : {longitude}\n")
-
-    else:
-        print("Error: Unable to retrieve the ISS position")
+        return {
+            "latitude": data["iss_position"]["latitude"],
+            "longitude": data["iss_position"]["longitude"],
+            "timestamp": data["timestamp"]
+        }
+    except requests.exceptions.RequestException as e:
+        print("Error: Unable to retrieve the ISS position {e}")
+        return None
 
 def get_iss_occupants():
-
+    """Fetches the list of people currently aboard the ISS"""
     astro_url = "http://api.open-notify.org/astros.json"
 
     astro_response = requests.get(astro_url)
