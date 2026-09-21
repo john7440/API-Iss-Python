@@ -5,7 +5,7 @@ def show_iss_infos()-> dict | None:
     url_position = "http://api.open-notify.org/iss-now.json"
 
     try:
-        response = requests.get(url, timeout=10)
+        response = requests.get(url_position, timeout=10)
         response.raise_for_status()
         data = response.json()
 
@@ -15,26 +15,23 @@ def show_iss_infos()-> dict | None:
             "timestamp": data["timestamp"]
         }
     except requests.exceptions.RequestException as e:
-        print("Error: Unable to retrieve the ISS position {e}")
+        print(f"Error: Unable to retrieve the ISS position {e}")
         return None
 
-def get_iss_occupants():
+def get_iss_occupants()-> list | None:
     """Fetches the list of people currently aboard the ISS"""
     astro_url = "http://api.open-notify.org/astros.json"
 
-    astro_response = requests.get(astro_url)
+    try:
+        response = requests.get(astro_url, timeout=10)
+        response.raise_for_status()
+        data = response.json()
 
-    if astro_response.status_code == 200:
-        astro_data = astro_response.json()
+        return [ person["name"] for person in data.get("people", []) if person.get("craft") == "ISS"]
 
-        iss_astronauts = [person["name"] for person in astro_data["people"] if person["craft"] == "ISS"]
-
-        print(f"There are currently {len(iss_astronauts)} occupants aboard the ISS:")
-        for name in iss_astronauts:
-            print(f" - {name}")
-    else:
-        print("Error: Unable to retrieve the astronaut list")
-
+    except requests.exceptions.RequestException as e:
+        print(f"Failed to fetch astronaut list: {e}")
+        return None
 
 def main():
     show_iss_infos()
