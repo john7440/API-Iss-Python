@@ -1,11 +1,12 @@
 import requests
+from datetime import datetime
 
-def show_iss_infos()-> dict | None:
+def get_iss_position()-> dict | None:
     """Fetches the current geographical coordinates and timestamp of the ISS"""
     url_position = "http://api.open-notify.org/iss-now.json"
 
     try:
-        response = requests.get(url_position, timeout=10)
+        response = requests.get(url_position, timeout=15)
         response.raise_for_status()
         data = response.json()
 
@@ -34,8 +35,26 @@ def get_iss_occupants()-> list | None:
         return None
 
 def main():
-    show_iss_infos()
-    get_iss_occupants()
+    """Main function"""
+    position_data = get_iss_position()
+    occupants = get_iss_occupants()
+
+    print("---- International Space Station (ISS) Infos ----\n")
+
+    if position_data:
+        date_time = datetime.fromtimestamp(position_data["timestamp"]).strftime('%Y-%m-%d at %H:%M:%S')
+        print(f"Position on {date_time}:")
+        print(f" - Latitude : {position_data['latitude']}")
+        print(f" - Longitude: {position_data['longitude']}\n")
+    else:
+        print("The ISS position is currently unavailable\n")
+
+    if occupants is not None:
+        print(f"Occupants aboard ({len(occupants)}):")
+        for name in occupants:
+            print(f" - {name}")
+    else:
+        print("The astronaut list is currently unavailable")
 
 if __name__ == '__main__':
     main()
