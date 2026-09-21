@@ -1,16 +1,31 @@
-# This is a sample Python script.
+import requests
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+def show_iss_infos():
 
+    url_position = "http://api.open-notify.org/iss-now.json"
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+    print("------ Infos Station Spatiale International ------")
 
+    position_response = requests.get(url_position)
 
-# Press the green button in the gutter to run the script.
+    if position_response.status_code == 200:
+        pos_data = position_response.json()
+
+        latitude = pos_data["iss_position"]["latitude"]
+        longitude = pos_data["iss_position"]["longitude"]
+        timestamp = pos_data["timestamp"]
+
+        print(f"ISS Position on {timestamp}:")
+        print(f" - Latitude  : {latitude}")
+        print(f" - Longitude : {longitude}\n")
+
+    else:
+        print("Error: Unable to retrieve the ISS position")
+
+def main():
+    show_iss_infos()
+
 if __name__ == '__main__':
-    print_hi('PyCharm')
+    main()
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+
