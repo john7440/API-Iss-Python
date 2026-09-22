@@ -21,8 +21,8 @@ def get_iss_position() -> dict | None:
             "longitude": float(data["iss_position"]["longitude"]),
             "timestamp": data["timestamp"],
         }
-    except (requests.exceptions.RequestException, KeyError, ValueError) as e:
-        logger.exception("Failed to fetch ISS position: %s", e)
+    except (requests.exceptions.RequestException, KeyError, ValueError):
+        logger.exception("Failed to fetch ISS position")
         return None
 
 def get_iss_occupants() -> list[str] | None:
@@ -37,8 +37,8 @@ def get_iss_occupants() -> list[str] | None:
             for person in data.get("people", [])
             if person.get("craft") == "ISS"
         ]
-    except (requests.exceptions.RequestException, KeyError, ValueError) as e:
-        logger.exception("Failed to fetch astronaut list: %s", e)
+    except (requests.exceptions.RequestException, KeyError, ValueError):
+        logger.exception("Failed to fetch astronaut list")
         return None
 
 
